@@ -37,7 +37,7 @@ const subjects={
  ball:[['新皮球','ball',.425,.6,.15]],
  glass:[['玻璃水杯','glass',.264,.36,.18],['牡丹花','bloom',.254,.58,.135],['早飯','tea',.55,.65,.145]],
  fish:[['水草','grass',.78,.8,.15],['小金魚','fish',.48,.434,.24],['魚糧','feed',.616,.23,.13]],
- song:[['窗前','sun',.085,.28,.1],['小鳥籠','cage',.33,.235,.115],['畫眉','bird',.34,.46,.17],['囀囀烏鳴聲','bird',.396,.365,.055]],
+ song:[['窗前','sun',.085,.28,.1],['小鳥籠','cage',.33,.235,.115],['畫眉','bird',.34,.46,.17],['囀囀鳥鳴聲','bird',.396,.365,.055]],
  pour:[['紅陶茶具','ceramic',.642,.478,.18],['壺耳','ceramic',.747,.376,.08],['小茶杯','pour',.446,.754,.138]],
  steam:[['茶香','tea',.47,.334,.135],['故鄉','home',.738,.429,.14]]
 };
@@ -254,7 +254,7 @@ const player=new Audio();player.preload='auto';
 const T2S=Object.fromEntries([...'滿裏廈牆餅腳太陽雲頭給溫說葉輕難惡涼風臉髮邊熱愛時為麼負嗎還發夢許漲嚇個颱趕們過剛買櫃隻繪畫豔紅飯魚綠搖糧宮掛編鳥籠黃囀鳴聲喚認燒開繭壺細閉彷彿鄉'].map((c,i)=>[c,'满里厦墙饼脚太阳云头给温说叶轻难恶凉风脸发边热爱时为么负吗还发梦许涨吓个台赶们过刚买柜只绘画艳红饭鱼绿摇粮宫挂编鸟笼黄啭鸣声唤认烧开茧壶细闭仿佛乡'[i]]));
 const toSimplified=s=>[...s].map(c=>T2S[c]||c).join('');
 let timings=null;
-fetch('audio/timings.json').then(r=>r.ok?r.json():null).then(d=>{timings=d}).catch(()=>{});
+fetch('audio/timings.json?v=2').then(r=>r.ok?r.json():null).then(d=>{timings=d}).catch(()=>{});
 let serial=0,reading=false,language='yue',gap,watch,utterance,voice,carry=false,waiting=false,activeLine=-1;
 const speechLabel=()=>language==='yue'?'廣東話':'普通話';
 function findVoice(){
@@ -330,11 +330,11 @@ function playAudioPage(token){
  if(token!==serial||!reading||!reader.open)return;
  activeLine=-1;
  const pid=ids[current],pageNum=sheet+1,key=pid+'-'+pageNum;
- const src='audio/'+language+'/'+key+'.mp3';
+ const src='audio/'+language+'/'+key+'.mp3?v=2';
  const cues=timings?.[language]?.[key];
  highlightLine(0);
  if(pageNum<poems[current].frames.length){
-  const nextPreload=new Audio('audio/'+language+'/'+pid+'-'+(pageNum+1)+'.mp3');
+  const nextPreload=new Audio('audio/'+language+'/'+pid+'-'+(pageNum+1)+'.mp3?v=2');
   nextPreload.preload='auto';
  }
  player.ontimeupdate=()=>{
