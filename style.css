@@ -184,3 +184,25 @@ canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;disp
 #reader #copy span.spoken{animation:none;background:linear-gradient(to right,#ffe8ac99,transparent);border-radius:4px;box-shadow:-4px 0 #ce9343}
 @media(min-width:741px){.window{max-width:max(170px,calc(120dvh - 362px))}.wide .window{max-width:max(190px,calc(144dvh - 352px))}}
 @media(max-width:740px){.speech{font-size:13px;gap:3px 10px;padding:4px}.speech button{min-height:32px;padding:3px 11px}.langs{padding:2px}}
+/* 會長風采電影感肖像 */
+#portrait{padding-block:clamp(38px,4.5vw,76px) clamp(24px,3vw,44px);background:linear-gradient(180deg,var(--cream) 0%,#f7f3ea 52%,var(--cream) 100%)}
+.portrait-grid{display:grid;grid-template-columns:minmax(0,51%) minmax(0,44%);justify-content:space-between;align-items:center;gap:clamp(28px,4vw,64px)}
+.cinema-portrait{margin:0}
+.cinema-frame{position:relative;overflow:hidden;border-radius:10px;padding:12px 10px;background:linear-gradient(155deg,#193649 0%,#0f222e 100%);box-shadow:0 24px 56px #0f29382e,0 4px 14px #1025331a}
+.cinema-frame:before{content:"";position:absolute;inset:6px;border-radius:6px;border:1px solid #e6cfa32e;pointer-events:none;z-index:2}
+.cinema-frame:after{content:"";position:absolute;inset:12px 10px;border-radius:4px;background:radial-gradient(ellipse 75% 70% at 38% 42%,transparent 52%,#0a192242 100%);pointer-events:none;z-index:1}
+.cinema-frame img{display:block;width:100%;height:auto;aspect-ratio:882/748;object-fit:cover;border-radius:4px;filter:contrast(1.03) saturate(1.02);transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.cinema-frame:hover img{transform:scale(1.028)}
+.cinema-portrait figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:13px;padding:0 4px;font:600 13.5px/1.5 var(--serif);letter-spacing:.12em;color:#526b73}
+.cinema-portrait figcaption span:first-child{color:#99542e}
+.portrait-tag{display:inline-flex;align-items:center;gap:12px;color:#99542e;letter-spacing:.18em;font:700 14.5px var(--serif);margin-bottom:12px}
+.portrait-tag:before{content:"";width:32px;height:1px;background:#bd874a}
+.portrait-copy h2{font-size:clamp(28px,2.45vw,40px);margin-bottom:18px;line-height:1.32}
+.portrait-copy p{font-size:clamp(16px,1.15vw,17.5px);line-height:1.95;color:#2c4a5c;text-wrap:pretty}
+.portrait-copy p+p{margin-top:14px}
+.portrait-meta{display:flex;flex-wrap:wrap;gap:9px;list-style:none;padding:0;margin:22px 0 0}
+.portrait-meta li{padding:6px 14px;border-radius:999px;background:#eaf2ef;color:var(--teal);font-size:13.5px;font-weight:600;letter-spacing:.03em;border:1px solid #cde0da}
+.portrait-link{display:inline-flex;align-items:center;gap:6px;margin-top:24px;color:var(--teal);font:700 15.5px var(--serif);letter-spacing:.06em;border-bottom:1px solid #8bb5ad;padding-bottom:3px}
+.portrait-link:hover{color:var(--ink);border-bottom-color:var(--ink);transform:translateX(3px)}
+@media(max-width:980px){.portrait-grid{grid-template-columns:1fr;gap:30px}.cinema-portrait{max-width:620px;margin:auto;width:100%}.portrait-copy{max-width:620px;margin:auto;width:100%}}
+@media(max-width:740px){#portrait{padding-block:28px 18px}.cinema-frame{padding:9px 8px;border-radius:8px}.cinema-frame:after{inset:9px 8px}.cinema-portrait figcaption{font-size:12.5px;letter-spacing:.08em}.portrait-copy h2{font-size:26px;margin-bottom:14px}.portrait-copy p{font-size:15.5px;line-height:1.88}.portrait-meta{margin-top:18px;gap:7px}.portrait-meta li{font-size:13px;padding:5px 12px}.portrait-link{margin-top:18px;font-size:14.5px}}

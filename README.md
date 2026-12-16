@@ -32,8 +32,9 @@
 
 > 提示：若在繪本中增減詩句行數，請一併檢查 [`app.js`](./app.js) 內的 `scenes` 陣列（每頁對應的行數與插畫檔名）。
 
-### 2. 更換插畫
-將新圖片轉存為 `.webp` 並覆蓋 `art/` 資料夾內對應的檔案（保持相同檔名即可自動生效）：
+### 2. 更換插畫與會長肖像
+- **會長肖像**：覆蓋 `art/president.jpg` 即可更新「會長風采」版塊相片。
+- **童詩插畫**：將新圖片轉存為 `.webp` 並覆蓋 `art/` 資料夾內對應的檔案（保持相同檔名即可自動生效）：
 - 〈月下〉：`art/moon1.webp`、`art/moon2.webp`、`art/moon.webp`
 - 〈慢慢的很好〉：`art/slow1.webp`、`art/slow2.webp`、`art/slow.webp`
 - 〈下雨的高雄〉：`art/rain1.webp`、`art/storm.webp`、`art/rain2.webp`、`art/rain.webp`
