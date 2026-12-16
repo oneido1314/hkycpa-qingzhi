@@ -254,7 +254,7 @@ const player=new Audio();player.preload='auto';
 const T2S=Object.fromEntries([...'滿裏廈牆餅腳太陽雲頭給溫說葉輕難惡涼風臉髮邊熱愛時為麼負嗎還發夢許漲嚇個颱趕們過剛買櫃隻繪畫豔紅飯魚綠搖糧宮掛編鳥籠黃囀鳴聲喚認燒開繭壺細閉彷彿鄉'].map((c,i)=>[c,'满里厦墙饼脚太阳云头给温说叶轻难恶凉风脸发边热爱时为么负吗还发梦许涨吓个台赶们过刚买柜只绘画艳红饭鱼绿摇粮宫挂编鸟笼黄啭鸣声唤认烧开茧壶细闭仿佛乡'[i]]));
 const toSimplified=s=>[...s].map(c=>T2S[c]||c).join('');
 let timings=null;
-fetch('audio/timings.json?v=2').then(r=>r.ok?r.json():null).then(d=>{timings=d}).catch(()=>{});
+fetch('audio/timings.json?v=3').then(r=>r.ok?r.json():null).then(d=>{timings=d}).catch(()=>{});
 let serial=0,reading=false,language='yue',gap,watch,utterance,voice,carry=false,waiting=false,activeLine=-1;
 const speechLabel=()=>language==='yue'?'廣東話':'普通話';
 function findVoice(){
@@ -306,7 +306,7 @@ function playLineTTS(i,token){
   gap=setTimeout(()=>playLineTTS(0,token),500);return;
  }
  highlightLine(i);
- const spokenText=language==='cmn'?toSimplified(line.textContent):line.textContent;
+ const spokenText=language==='cmn'?toSimplified(line.textContent):line.textContent.replaceAll('囀','轉');
  const u=utterance=new SpeechSynthesisUtterance(spokenText);
  u.voice=voice;u.lang=language==='cmn'?'zh-CN':voice.lang;u.rate=language==='yue'?.88:.9;u.pitch=1;
  const fail=()=>{if(token===serial&&utterance===u)stopSpeech('未能播放'+speechLabel()+'，請檢查裝置的語音設定後重試。')};
@@ -330,11 +330,11 @@ function playAudioPage(token){
  if(token!==serial||!reading||!reader.open)return;
  activeLine=-1;
  const pid=ids[current],pageNum=sheet+1,key=pid+'-'+pageNum;
- const src='audio/'+language+'/'+key+'.mp3?v=2';
+ const src='audio/'+language+'/'+key+'.mp3?v=3';
  const cues=timings?.[language]?.[key];
  highlightLine(0);
  if(pageNum<poems[current].frames.length){
-  const nextPreload=new Audio('audio/'+language+'/'+pid+'-'+(pageNum+1)+'.mp3?v=2');
+  const nextPreload=new Audio('audio/'+language+'/'+pid+'-'+(pageNum+1)+'.mp3?v=3');
   nextPreload.preload='auto';
  }
  player.ontimeupdate=()=>{
