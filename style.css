@@ -18,7 +18,7 @@ nav{gap:clamp(18px,2.45vw,38px);font-size:15.5px;font-weight:500}nav a{position:
 h1,h2,.tile span{font:700 1em/1.25 var(--serif)}
 h1{font-size:clamp(60px,5.3vw,100px);letter-spacing:.035em;margin:19px 0 0;text-shadow:0 1px 16px #fffcf0}
 h2{font-size:clamp(30px,2.6vw,44px);letter-spacing:.05em}
-footer{background:var(--ink);color:#fcfbf5;padding:32px 0;font-size:14px}footer .wrap{gap:24px;flex-wrap:wrap}footer a{margin-left:auto}
+footer{background:var(--ink);color:#fcfbf5;padding:32px 0;font-size:14px}footer .wrap{gap:24px;flex-wrap:wrap}footer a{margin-left:auto}footer a+a{margin-left:0}
 dialog{border:0;border-radius:16px;padding:0;width:min(790px,94vw);color:var(--ink);background:#fffefa;box-shadow:0 30px 100px #0f304844}dialog[open]{display:flex;flex-direction:column;height:min(88dvh,920px)}dialog::backdrop{background:#122f42a8;backdrop-filter:blur(4px)}body:has(dialog[open]){overflow:hidden}
 .bar{padding:12px 24px;gap:10px;border-bottom:1px solid #dde6e2}.bar select{max-width:58%;font-size:15px}.bar button{padding:6px 10px;display:flex;align-items:center;justify-content:center;border-radius:8px;min-height:40px}.bar button:enabled:hover{background:#dfece8}.bottom{border:0;border-top:1px solid #dde6e2;font-size:15px}
 .frame{width:48%;padding:clamp(8px,.95vw,15px);padding-bottom:0;position:relative;transform:rotate(2deg);background:#fffcf5;box-shadow:0 12px 26px #293d5433,0 2px 4px #4a372626;border-radius:3px}
