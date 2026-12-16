@@ -166,8 +166,8 @@ canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;disp
 @media(max-width:415px){#reader .bar #fullpage{display:none}#reader .bar button{padding:4px 5px}#reader .bar select{max-width:34%}#motion{font-size:13px}}
 @media(max-width:355px){#reader #motionBook{display:none}.line h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.story #copy span,.flip article{animation:none!important}}
-#copy .word{display:inline;font:inherit;letter-spacing:inherit;color:#11655f;text-decoration:underline dotted #b78239 1.5px;text-underline-offset:.24em;border-radius:4px;transition:background-color .25s,color .25s}
-#copy .word:is(.lit,:focus-visible,:hover){color:#814519;background:#ffebac;text-decoration-color:transparent}
+#copy .word{display:inline;font:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;background:none;border-radius:4px}
+#copy .word:focus-visible{outline:2px solid #d5893d;outline-offset:2px}
 #reader article small{display:block;font:400 13px/1.6 "PingFang HK",sans-serif;color:#637677;letter-spacing:.02em;margin-top:7px}
 #copy span:has(.lit){animation:none!important}
 @media(max-width:740px){#reader.story article>p{display:block;margin-top:-5px}#reader article small{display:inline;margin-left:12px;font-size:12px}#reader.story article h2{margin-bottom:10px}.line{gap:10px;flex-wrap:wrap}}
