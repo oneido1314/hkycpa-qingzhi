@@ -13,36 +13,86 @@ const paintingMotion=(()=>{
  const greenery={song:[.86,.01,1],night:[.18,0,-1],wind:[.69,0,1],dawn:[.89,0,1],glass:[.15,0,1],pour:[.23,0,-1],clear:[.12,0,-1],steps:[.54,0,-1],storm:[.16,0,-1],sleep:[.9,0,1]};
  function ensureAudio(){
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;
-  if(!ac){ac=new A();master=ac.createGain();master.gain.value=.48;master.connect(ac.destination)}
+  if(!ac){
+   ac=new A();
+   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;
+   master=ac.createGain();master.gain.value=muted?0:.32;
+   master.connect(lp);lp.connect(ac.destination);
+  }
   if(ac.state==='suspended')ac.resume().catch(()=>{});return true;
  }
  function sound(kind){
   if(muted||!ensureAudio())return;
   const now=ac.currentTime;
-  function tone(at,d,notes,vol=.12,type='sine'){
+  function tone(at,d,notes,vol=.09,type='sine'){
    const o=ac.createOscillator(),g=ac.createGain(),t=now+at;
-   o.type=type;notes.forEach((f,j)=>{const u=t+d*j/Math.max(1,notes.length-1);if(!j)o.frequency.setValueAtTime(f,t);else o.frequency.exponentialRampToValueAtTime(f,u)});
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.025,d*.16));g.gain.exponentialRampToValueAtTime(.0001,t+d);
-   o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.025);
+   o.type=type;
+   notes.forEach((f,j)=>{const u=t+d*j/Math.max(1,notes.length-1);if(!j)o.frequency.setValueAtTime(f,t);else o.frequency.exponentialRampToValueAtTime(f,u)});
+   g.gain.setValueAtTime(.0001,t);
+   g.gain.linearRampToValueAtTime(vol,t+Math.min(.022,d*.18));
+   g.gain.exponentialRampToValueAtTime(.0001,t+d);
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.03);
   }
-  function breeze(freq,level,seconds){
-   const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*seconds),ac.sampleRate),a=buf.getChannelData(0);
-   for(let i=0;i<a.length;i++){const f=i/a.length;a[i]=(Math.random()*2-1)*sin(f*Math.PI)**2*(.68+.3*sin(28*f))}
-   const s=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();s.buffer=buf;filter.type='bandpass';filter.frequency.setValueAtTime(freq,now);filter.frequency.linearRampToValueAtTime(freq*.5,now+seconds);filter.Q.value=.75;gain.gain.value=level;s.connect(filter);filter.connect(gain);gain.connect(master);s.start();
+  function chime(at,f,d=1.35,vol=.085){
+   tone(at,d,[f,f],vol,'sine');
+   tone(at,d*.45,[f*2,f*2],vol*.18,'triangle');
+  }
+  function pinkBreeze(freqStart,freqEnd,level,seconds,q=1.4){
+   const len=Math.floor(ac.sampleRate*seconds);
+   const buf=ac.createBuffer(1,len,ac.sampleRate),a=buf.getChannelData(0);
+   let b0=0,b1=0,b2=0;
+   for(let i=0;i<len;i++){
+    const w=Math.random()*2-1;
+    b0=.99765*b0+w*.099046;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
+    const env=sin(Math.PI*i/len)**1.6;
+    a[i]=(b0+b1+b2+w*.1848)*.18*env;
+   }
+   const s=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+   s.buffer=buf;filter.type='bandpass';filter.Q.value=q;
+   filter.frequency.setValueAtTime(freqStart,now);
+   filter.frequency.exponentialRampToValueAtTime(Math.max(120,freqEnd),now+seconds);
+   gain.gain.value=level;
+   s.connect(filter);filter.connect(gain);gain.connect(master);s.start(now);
   }
   if(kind==='bird'){
-   [[0,.24,[1750,2320,2940,2730,2010]],[.145,.19,[2160,3130,2540]],[.42,.36,[1800,2130,2300,2250,2560,1960,1620]],[.7,.16,[2550,3350,2200]],[.86,.28,[2300,2800,2920,2000,1550]]].forEach(([t,d,n])=>{tone(t,d,n,.16);tone(t,d,n.map(x=>x*2),.018)});return
+   [[0,.17,[1175,1480,1318]],[.21,.15,[1396,1760,1568]],[.46,.22,[1318,1568,1480,1175]]].forEach(([t,d,n])=>{
+    tone(t,d,n,.065,'sine');tone(t,d,n.map(x=>x*2),.008,'sine');
+   });return;
   }
-  if(kind==='wind'||kind==='leaf'){breeze(2800,.13,1.65);breeze(780,.12,1.9);return}
-  if(kind==='ball'||kind==='step'){[0,.4,.66,.83].forEach((t,i)=>tone(t,.21,[200,96,68],.38/(1+i*.4)));return}
+  if(kind==='wind'||kind==='leaf'){
+   pinkBreeze(680,320,.14,1.6,1.5);
+   chime(.12,659.25,1.1,.035);chime(.36,987.77,1.0,.028);return;
+  }
+  if(kind==='ball'){
+   [0,.27,.48].forEach((t,i)=>{
+    const s=1/(1+i*.45);
+    tone(t,.11,[310-i*25,185-i*15],.14*s,'triangle');
+    tone(t,.08,[520,390],.045*s,'sine');
+   });return;
+  }
+  if(kind==='step'){
+   [587.33,659.25,783.99].forEach((f,i)=>chime(i*.2,f,.85,.07/(1+i*.15)));return;
+  }
   if(['drop','fish','pour'].includes(kind)){
-   const n=kind==='pour'?25:kind==='drop'?8:5;
-   breeze(3400,.095,1.35);
-   for(let i=0;i<n;i++){let f=(kind==='fish'?270:490)+noise(i)*640;tone(1.12*i/n,.13,[f,f*1.65,f*1.83],kind==='pour'?.064:.125)}
-   return
+   if(kind==='pour')pinkBreeze(1200,720,.08,1.1,1.2);
+   const n=kind==='pour'?6:kind==='drop'?4:3;
+   const scale=[523.25,587.33,659.25,783.99,880,1046.5];
+   for(let i=0;i<n;i++){
+    const f=scale[(i*2+(kind==='fish'?0:2))%scale.length];
+    tone(i*.16,.095,[f*.85,f*1.12],.065/(1+i*.12),'sine');
+   }return;
   }
-  const notes=({glass:[1320,2645],tea:[392,587,784],night:[587,493,392,293.66],sun:[523,659,784,1046]})[kind]||[784,988,1175,1568];
-  notes.forEach((f,i)=>tone(i*(kind==='glass'?.01:.18),1.65,[f,f],.135/(1+.22*i)));
+  if(kind==='glass'){
+   chime(0,1046.5,.75,.075);chime(.04,1567.98,.65,.045);return;
+  }
+  const melodies={
+   tea:[392,493.88,587.33],
+   home:[392,493.88,587.33],
+   night:[587.33,523.25,440,392],
+   sun:[523.25,659.25,783.99,1046.5]
+  };
+  const notes=melodies[kind]||[659.25,783.99,880,1046.5];
+  notes.forEach((f,i)=>chime(i*.16,f,1.35,.075/(1+.15*i)));
  }
  function render(layer){
   const {c,fx,events}=layer,g=c.getContext('2d'),t=layer.t;
@@ -274,6 +324,6 @@ const paintingMotion=(()=>{
  }
  document.addEventListener('visibilitychange',wake);
  document.addEventListener('close',wake,true);
- return {add,interact,nodes,enable:on=>{playing=on;wake()},mute:on=>{muted=on;if(master)master.gain.value=on?0:.48;if(!on)ensureAudio()}}
+ return {add,interact,nodes,enable:on=>{playing=on;wake()},mute:on=>{muted=on;if(master)master.gain.value=on?0:.32;if(!on)ensureAudio()}}
 })();
 const animateArt=paintingMotion.add,motionEnabled=paintingMotion.enable;

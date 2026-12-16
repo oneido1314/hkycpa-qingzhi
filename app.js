@@ -53,7 +53,6 @@ function wordLine(parent,line,fx,pageIndex){
  for(const {word,i,at} of targets){
   parent.append(line.slice(pos,at));
   const btn=document.createElement('button');btn.className='word';btn.textContent=word;btn.dataset.cue=i;btn.dataset.scene=fx;
-  btn.title='點看「'+word+'」的畫面';
   btn.onclick=()=>{
    if(!book)jump(pageIndex);
    setAuto(false);
@@ -139,7 +138,7 @@ function renderReader(i,p=-1){
  const frame=item.frames[sheet],last=sheet===count-1;
  currentArt=book?frame.fx:posterFx[current];
  markWord(null);
- const tip=paintingMotion.nodes[currentArt][0];$('hint').textContent=tip;$('tap').setAttribute('aria-label',tip);
+ $('tap').setAttribute('aria-label',book?frame.alt:item.img.alt);
  reader.classList.toggle('story',book);
  $('choose').value=current;$('poemTitle').textContent=item.title;
  const picture=$('picture');
@@ -169,7 +168,7 @@ function renderReader(i,p=-1){
     wordLine($('copy'),line,item.frames[idx].fx,idx);left--;
    })
  }
- $('poemTitle').nextElementSibling.innerHTML='青之<small>點選畫線的字，看看畫中變化</small>';
+ $('poemTitle').nextElementSibling.textContent='青之';
  $('switchMode').textContent=book?'閱讀全詩':'動畫繪本';
  $('current').textContent=book?(sheet+1)+' / '+count:number(current);
  $('prev').textContent=book?'← 上一頁':'← 上一首';
@@ -249,18 +248,22 @@ tap.onclick=e=>{
  if(!e.detail)touchScene();
  else touchScene((e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height)
 };
-$('hint').onclick=()=>tap.click();
-// Use only the requested language and leave the written poems untouched.
+// High-quality neural MP3 recitation (Cantonese & Simplified-backed Mandarin), with Simplified TTS fallback.
 const synth=window.speechSynthesis;
-let serial=0,reading=false,language='yue', gap,watch,utterance,voice,carry=false,waiting=false;
-const speechLabel=() => language==='yue'?'廣東話':'普通話';
+const player=new Audio();player.preload='auto';
+const T2S=Object.fromEntries([...'滿裏廈牆餅腳太陽雲頭給溫說葉輕難惡涼風臉髮邊熱愛時為麼負嗎還發夢許漲嚇個颱趕們過剛買櫃隻繪畫豔紅飯魚綠搖糧宮掛編鳥籠黃囀鳴聲喚認燒開繭壺細閉彷彿鄉'].map((c,i)=>[c,'满里厦墙饼脚太阳云头给温说叶轻难恶凉风脸发边热爱时为么负吗还发梦许涨吓个台赶们过刚买柜只绘画艳红饭鱼绿摇粮宫挂编鸟笼黄啭鸣声唤认烧开茧壶细闭仿佛乡'[i]]));
+const toSimplified=s=>[...s].map(c=>T2S[c]||c).join('');
+let timings=null;
+fetch('audio/timings.json').then(r=>r.ok?r.json():null).then(d=>{timings=d}).catch(()=>{});
+let serial=0,reading=false,language='yue',gap,watch,utterance,voice,carry=false,waiting=false,activeLine=-1;
+const speechLabel=()=>language==='yue'?'廣東話':'普通話';
 function findVoice(){
  const list=synth?.getVoices()||[];
  const tag=v=>v.lang.toLowerCase().replaceAll('_','-');
  const rules=language==='yue'?[/^yue(?:-|$)/,/^zh-(?:hant-)?hk(?:-|$)/,/^zh-(?:hant-)?mo(?:-|$)/]:[/^(zh|cmn)-(hans-)?cn(?:-|$)/,/^cmn(?:-|$)/,/^zh-(hans-)?sg(?:-|$)/,/^zh-(hant-)?tw(?:-|$)/,/^zh(-hans)?$/];
  for(const rule of rules){
   const matches=list.filter(v=>rule.test(tag(v)));
-  if(matches.length)return matches.find(v=>v.localService)||matches[0]
+  if(matches.length)return matches.find(v=>/neural|natural|xiaoxiao|hiumaan|tingting|sinji/i.test(v.name))||matches.find(v=>v.localService)||matches[0]
  }
 }
 function speechUI(msg=''){
@@ -270,59 +273,106 @@ function speechUI(msg=''){
  $('voiceInfo').textContent=msg;
  $('voiceInfo').hidden=!msg;
 }
+function highlightLine(idx){
+ if(idx===activeLine)return;
+ activeLine=idx;
+ const all=[...$('copy').children],line=all[idx];
+ $('copy').querySelector('.spoken')?.classList.remove('spoken');
+ if(!line)return;
+ line.classList.add('spoken');
+ const rr=line.getBoundingClientRect(),ss=$('spread').getBoundingClientRect();
+ if(rr.bottom>ss.bottom-6||rr.top<ss.top)$('spread').scrollBy({top:rr.top-ss.top-ss.height*.46,behavior:moving?'smooth':'instant'});
+ const cue=line.querySelector('.word');
+ if(cue&&moving){
+  const [,kind,x,y]=subjects[currentArt][+cue.dataset.cue];
+  paintingMotion.interact($('artFx'),x,y,kind,true)
+ }
+}
 function stopSpeech(msg=''){
  serial++;clearTimeout(gap);clearTimeout(watch);
- const active=reading;reading=false;waiting=false;
+ const active=reading;reading=false;waiting=false;activeLine=-1;
+ player.pause();player.onended=null;player.onerror=null;player.ontimeupdate=null;
  if(synth&&active)synth.cancel();
  utterance=null;
  $('copy').querySelector('.spoken')?.classList.remove('spoken');
  speechUI(msg)
 }
-function playLine(i,token){
+function playLineTTS(i,token){
  if(token!==serial||!reading||!reader.open)return;
  const all=[...$('copy').children],line=all[i];
  if(!line){
   if(sheet+1===poems[current].frames.length){stopSpeech();return}
   carry=true;turn(1);carry=false;
-  gap=setTimeout(()=>playLine(0,token),500);return;
+  gap=setTimeout(()=>playLineTTS(0,token),500);return;
  }
- $('copy').querySelector('.spoken')?.classList.remove('spoken');
- line.classList.add('spoken');
- const rr=line.getBoundingClientRect(),ss=$('spread').getBoundingClientRect();
- if(rr.bottom>ss.bottom-6||rr.top<ss.top)$('spread').scrollBy({top:rr.top-ss.top-ss.height*.46,behavior:moving?'smooth':'instant'});
- const u=utterance=new SpeechSynthesisUtterance(line.textContent);
- u.voice=voice;u.lang=voice.lang;u.rate=language==='yue'?.85:.87;u.pitch=1;
+ highlightLine(i);
+ const spokenText=language==='cmn'?toSimplified(line.textContent):line.textContent;
+ const u=utterance=new SpeechSynthesisUtterance(spokenText);
+ u.voice=voice;u.lang=language==='cmn'?'zh-CN':voice.lang;u.rate=language==='yue'?.88:.9;u.pitch=1;
  const fail=()=>{if(token===serial&&utterance===u)stopSpeech('未能播放'+speechLabel()+'，請檢查裝置的語音設定後重試。')};
  watch=setTimeout(fail,16000);
- u.onstart=()=>{
-  if(token!==serial||utterance!==u)return;
-  const cue=line.querySelector('.word');
-  if(cue&&moving){
-   const [,kind,x,y]=subjects[currentArt][+cue.dataset.cue];
-   paintingMotion.interact($('artFx'),x,y,kind,true)
-  }
- };
  u.onend=()=>{
   if(token!==serial||utterance!==u)return;
   clearTimeout(watch);utterance=null;
-  gap=setTimeout(()=>playLine(i+1,token),i+1<all.length?325:735);
+  gap=setTimeout(()=>playLineTTS(i+1,token),i+1<all.length?280:650);
  };
  u.onerror=fail;
  try{synth.speak(u)}catch{fail()}
 }
+function fallbackTTS(token){
+ if(token!==serial||!reading||!reader.open)return;
+ if(!synth||!window.SpeechSynthesisUtterance){stopSpeech('未能載入朗讀音檔，請稍後重試。');return}
+ voice=findVoice();
+ if(!voice){stopSpeech('未能載入朗讀音檔，且裝置未找到'+speechLabel()+'語音。');return}
+ playLineTTS(0,token);
+}
+function playAudioPage(token){
+ if(token!==serial||!reading||!reader.open)return;
+ activeLine=-1;
+ const pid=ids[current],pageNum=sheet+1,key=pid+'-'+pageNum;
+ const src='audio/'+language+'/'+key+'.mp3';
+ const cues=timings?.[language]?.[key];
+ highlightLine(0);
+ if(pageNum<poems[current].frames.length){
+  const nextPreload=new Audio('audio/'+language+'/'+pid+'-'+(pageNum+1)+'.mp3');
+  nextPreload.preload='auto';
+ }
+ player.ontimeupdate=()=>{
+  if(token!==serial||!reading||!reader.open)return;
+  const total=$('copy').children.length;
+  if(!total)return;
+  const t=player.currentTime;
+  let idx=0;
+  if(Array.isArray(cues)&&cues.length===total){
+   for(let j=0;j<cues.length;j++)if(t>=Math.max(0,cues[j]-.12))idx=j;
+  }else if(player.duration>0){
+   idx=Math.min(total-1,Math.floor(t/player.duration*total));
+  }
+  highlightLine(idx);
+ };
+ player.onended=()=>{
+  if(token!==serial||!reading||!reader.open)return;
+  if(sheet+1>=poems[current].frames.length){stopSpeech();return}
+  carry=true;turn(1);carry=false;
+  gap=setTimeout(()=>playAudioPage(token),520);
+ };
+ player.onerror=()=>{if(token===serial&&reading)fallbackTTS(token)};
+ player.src=src;
+ player.currentTime=0;
+ const p=player.play();
+ if(p&&typeof p.catch==='function'){
+  p.catch(err=>{
+   if(token!==serial||!reading)return;
+   if(err&&err.name==='AbortError')return;
+   fallbackTTS(token);
+  });
+ }
+}
 function startSpeech(){
  stopSpeech();setAuto(false);
- if(!synth||!window.SpeechSynthesisUtterance){speechUI('此瀏覽器未能朗讀，請用支援語音合成的瀏覽器開啟。');return}
- voice=findVoice();
- if(!voice){
-  if(!synth.getVoices().length){
-   waiting=true;speechUI('正在尋找裝置語音…');
-   gap=setTimeout(()=>{waiting=false;speechUI('未找到可用語音，請檢查裝置的朗讀設定。')},2400);
-  }else speechUI('找不到'+speechLabel()+'語音，請先在裝置的朗讀設定加入'+(language==='yue'?'粵語（香港）。':'中文（普通話）。'));
-  return
- }
  if(!book)jump(0);
- reading=true;speechUI();playLine(0,serial)
+ reading=true;speechUI();
+ playAudioPage(serial);
 }
 synth?.getVoices();
 synth?.addEventListener?.('voiceschanged',()=>{if(waiting&&synth.getVoices().length)startSpeech()});
